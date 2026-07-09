@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30歳のリアル支出シミュレーター | 30-Year-Old Life Simulator</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Noto Sans JP & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-height-screen text-slate-800">
+
+    <!-- ヘッダー (3言語切替スイッチ付き) -->
+    <header class="bg-indigo-900 text-white py-6 px-4 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-center md:text-left">
+                <span id="badge-sub" class="bg-amber-500 text-indigo-950 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">高校生向けライフプランニング教材 (V5.4)</span>
+                <h1 id="main-title" class="text-2xl md:text-3xl font-extrabold mt-1">30歳のリアル支出シミュレーター</h1>
+            </div>
+            
+            <!-- 言語切り替えトグル (3言語) -->
+            <div class="flex items-center gap-1 bg-indigo-950/80 p-1.5 rounded-xl border border-indigo-700/50">
+                <button onclick="setLanguage('ja')" id="btn-lang-ja" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white">日本語</button>
+                <button onclick="setLanguage('en')" id="btn-lang-en" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-indigo-200 hover:text-white">English</button>
+                <button onclick="setLanguage('zh')" id="btn-lang-zh" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-indigo-200 hover:text-white">中文</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- 左カラム：コントロールパネル (入力フォーム) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- STEP 1: 家族構成と子育て・共働きの選択 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 transition-all hover:shadow-md">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="flex items-center justify-center bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full font-bold">1</span>
+                        <h2 id="step1-title" class="text-xl font-bold text-slate-900">ライフステージと家族構成</h2>
+                    </div>
+                    <p id="step1-desc" class="text-sm text-slate-500 mb-4">誰と暮らすかで家計支出は大きく変化します。また、共働きか専業主婦/主夫世帯か（ダブルインカムの有無）で世帯全体の収入も変わります。</p>
+
+                    <div class="space-y-4">
+                        <!-- 家族構成の選択 -->
+                        <div>
+                            <label id="lbl-family-1" class="block text-sm font-bold text-slate-700 mb-2">① 30歳時点の家族構成</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <button onclick="selectFamily('single')" id="btn-family-single" class="family-btn py-2 px-1 border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold rounded-lg text-xs sm:text-sm transition-all focus:outline-none">
+                                    <i class="fa-solid fa-user mr-1"></i><span id="opt-fam-single">独身</span>
+                                </button>
+                                <button onclick="selectFamily('couple')" id="btn-family-couple" class="family-btn py-2 px-1 border-2 border-slate-200 rounded-lg text-xs sm:text-sm text-slate-600 transition-all focus:outline-none">
+                                    <i class="fa-solid fa-user-friends mr-1"></i><span id="opt-fam-couple">夫婦ふたり</span>
+                                </button>
+                                <button onclick="selectFamily('kid1')" id="btn-family-kid1" class="family-btn py-2 px-1 border-2 border-slate-200 rounded-lg text-xs sm:text-sm text-slate-600 transition-all focus:outline-none">
+                                    <i class="fa-solid fa-baby mr-1"></i><span id="opt-fam-kid1">子ども1人</span>
+                                </button>
+                                <button onclick="selectFamily('kid2')" id="btn-family-kid2" class="family-btn py-2 px-1 border-2 border-slate-200 rounded-lg text-xs sm:text-sm text-slate-600 transition-all focus:outline-none">
+                                    <i class="fa-solid fa-children mr-1"></i><span id="opt-fam-kid2">子ども2人</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 共働きの選択（独身以外で活性化） -->
+                        <div id="dual-income-box" class="p-4 bg-slate-50 border border-slate-200 rounded-xl transition-all opacity-50 pointer-events-none">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 id="dual-income-title" class="font-bold text-slate-800 text-sm">② 共働き（ダブルインカム）にする？</h4>
+                                    <p id="dual-income-desc" class="text-xs text-slate-500">パートナーも仕事を持ち、世帯の手取り収入を増やします。（月給手取り18万円を加算）</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="dual-income-toggle" onchange="toggleDualIncome()" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                    <span class="ml-2 text-sm font-bold text-slate-700 w-16 text-center" id="dual-income-status">片働き</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 子育て・教育費コース（子どもありで活性化） -->
+                        <div id="education-box" class="p-4 bg-slate-50 border border-slate-200 rounded-xl transition-all opacity-50 pointer-events-none">
+                            <label id="education-title" class="block text-sm font-bold text-slate-700 mb-2">③ 子育て・教育プラン（子ども1人あたり目安）</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="selectEducation('public')" id="btn-edu-public" class="edu-btn py-2 px-3 border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold rounded-lg text-xs sm:text-sm transition-all focus:outline-none">
+                                    <span id="opt-edu-public">公立安心コース (+30,000円/人)</span>
+                                    <span id="opt-edu-public-sub" class="block text-[10px] font-normal text-slate-500">公立校中心 ＋ 普段の習い事</span>
+                                </button>
+                                <button onclick="selectEducation('private')" id="btn-edu-private" class="edu-btn py-2 px-3 border-2 border-slate-200 rounded-lg text-xs sm:text-sm text-slate-600 transition-all focus:outline-none">
+                                    <span id="opt-edu-private">私立こだわりコース (+60,000円/人)</span>
+                                    <span id="opt-edu-private-sub" class="block text-[10px] font-normal text-slate-500">私立中高・塾・専門的なお稽古</span>
+                                </button>
+                            </div>
+                            <p id="education-tip" class="text-[10px] text-slate-400 mt-2">
+                                ※養育費（食費増・医療費・衣類・おもちゃ等）と教育・習い事費を含んだ30歳時点の月額目安です。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: 居住地 ＆ 移動手段の選択 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 transition-all hover:shadow-md">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full font-bold">2</span>
+                        <h2 id="step2-title" class="text-xl font-bold text-slate-900">どこに住む？ どう移動する？</h2>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <!-- 居住地エリア と 住まいのタイプ -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- 居住地エリア -->
+                            <div>
+                                <label id="lbl-area" class="block text-sm font-bold text-slate-700 mb-2">① 居住エリア</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="selectArea('metro')" id="btn-area-metro" class="area-btn py-2 px-3 border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold rounded-lg text-sm transition-all focus:outline-none">
+                                        東京・大都市圏
+                                    </button>
+                                    <button onclick="selectArea('rural')" id="btn-area-rural" class="area-btn py-2 px-3 border-2 border-slate-200 rounded-lg text-sm text-slate-600 transition-all focus:outline-none">
+                                        地方都市
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 住まいのタイプ -->
+                            <div>
+                                <label id="lbl-housing" class="block text-sm font-bold text-slate-700 mb-2">② 住まいの形態</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="selectHousingType('rent')" id="btn-housing-rent" class="housing-type-btn py-2 px-3 border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold rounded-lg text-sm transition-all focus:outline-none">
+                                        賃賃（アパート等）
+                                    </button>
+                                    <button onclick="selectHousingType('buy')" id="btn-housing-buy" class="housing-type-btn py-2 px-3 border-2 border-slate-200 rounded-lg text-sm text-slate-600 transition-all focus:outline-none">
+                                        持ち家（住宅ローン）
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 家賃・ローン返済額スライダー -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span id="rent-label-text">毎月の家賃（家族構成で必要な部屋数が変わるため変動）</span>
+                                <span id="rent-value-display" class="text-indigo-600">75,000円</span>
+                            </div>
+                            <input type="range" id="rent-slider" min="40000" max="180000" step="5000" value="75000" oninput="updateRent(this.value)" class="w-full accent-indigo-600">
+                            
+                            <!-- 持ち家時の維持費追加解説 -->
+                            <p id="buy-extra-cost-desc" class="text-xs text-amber-700 mt-2 bg-amber-50 border-l-4 border-amber-500 p-2.5 rounded-r hidden">
+                                <i class="fa-solid fa-house-chimney-crack mr-1"></i>
+                                <span id="buy-extra-cost-text"><strong>持ち家の隠れたコスト：</strong> 毎月のローン返済（上記スライダー金額）に加えて、**固定資産税**や、マンション・一戸建ての修繕に備えた**修繕積立金**として、自動で **15,000円/月** が住居支出に上乗せされています！</span>
+                            </p>
+                        </div>
+
+                        <!-- 移動手段 -->
+                        <div>
+                            <label id="lbl-transport" class="block text-sm font-bold text-slate-700 mb-2">③ 移動手段</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="selectTransport('train')" id="btn-trans-train" class="trans-btn py-2 px-3 border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold rounded-lg text-xs sm:text-sm transition-all focus:outline-none">
+                                    電車・自転車
+                                </button>
+                                <button onclick="selectTransport('car')" id="btn-trans-car" class="trans-btn py-2 px-3 border-2 border-slate-200 rounded-lg text-sm text-slate-600 transition-all focus:outline-none">
+                                    自家用車（維持）
+                                </button>
+                            </div>
+                            <p id="trans-desc" class="text-xs text-slate-500 mt-3">電車移動が中心。通勤手当があるため自己負担は少額です。</p>
+                        </div>
+                    </div>
+
+                    <div id="area-car-warning" class="mt-4 bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg text-xs text-amber-900 hidden">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                        <span id="area-car-warning-text"><strong>現実のアドバイス：</strong> 地方での生活は、子どもがいると病院や保育園、習い事の送り迎えなど、車がないと生活が非常に厳しくなります！</span>
+                    </div>
+                </div>
+
+                <!-- STEP 3: 学歴と奨学金（見えない固定費） -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 transition-all hover:shadow-md">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full font-bold">3</span>
+                        <h2 id="step3-title" class="text-xl font-bold text-slate-900">学歴と奨学金の返済</h2>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-graduation-cap text-indigo-600 text-2xl"></i>
+                            <div>
+                                <h4 id="scholarship-title" class="font-bold text-slate-800 text-sm">大学・専門進学時の奨学金返済</h4>
+                                <p id="scholarship-desc" class="text-xs text-slate-500">毎月 15,000円の返済義務（30歳時点でも続いていると仮定）</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="scholarship-toggle" onchange="toggleScholarship()" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            <span class="ml-2 text-sm font-bold text-slate-700" id="scholarship-status">なし</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STEP 4: 趣味・推し活 ＆ 食費 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 transition-all hover:shadow-md">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full font-bold">4</span>
+                        <h2 id="step4-header" class="text-xl font-bold text-slate-900">毎日の「食費」と「趣味・推し活」</h2>
+                    </div>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between text-sm font-bold text-slate-700 mb-1">
+                                <span id="food-label-text">毎月の基本食費（自炊・外食）</span>
+                                <span id="food-value-display" class="text-indigo-600">40,000円</span>
+                            </div>
+                            <input type="range" id="food-slider" min="20000" max="80000" step="5000" value="40000" oninput="updateFood(this.value)" class="w-full accent-indigo-600">
+                            <p id="food-tip-text" class="text-[10px] text-slate-400 mt-1">※家族構成（子どもや夫婦）を選択すると、この食費は人数比率に合わせて自動でスケール（増額）されます。</p>
+                        </div>
+
+                        <div>
+                            <label id="hobby-label-text" class="block text-sm font-bold text-slate-700 mb-2">趣味・オタ活の予算レベル（あなた個人の趣味）</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="selectHobby('low', 10000)" id="btn-hobby-low" class="hobby-btn py-2 px-1 border-2 border-slate-200 rounded-lg text-xs sm:text-sm text-slate-600 transition-all focus:outline-none">
+                                    ミニマム（1万円）
+                                </button>
+                                <button onclick="selectHobby('mid', 30000)" id="btn-hobby-mid" class="hobby-btn py-2 px-1 border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold rounded-lg text-xs sm:text-sm transition-all focus:outline-none">
+                                    標準的（3万円）
+                                </button>
+                                <button onclick="selectHobby('high', 60000)" id="btn-hobby-high" class="hobby-btn py-2 px-1 border-2 border-slate-200 rounded-lg text-xs sm:text-sm text-slate-600 transition-all focus:outline-none">
+                                    推し活全開（6万円）
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: 職業（収入・学歴）の選択 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 transition-all hover:shadow-md">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="flex items-center justify-center bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full font-bold">5</span>
+                        <h2 id="step5-title" class="text-xl font-bold text-slate-900">職業（あなたの収入と学歴区分）を選ぼう</h2>
+                    </div>
+                    <p id="step5-desc" class="text-sm text-slate-500 mb-4">学歴や職業によって30歳時点の給与は異なります（社会保険料などで約20%が自動で差し引かれます）。選んだ「暮らし」を支えるために、どの職業と収入が必要か、最後に考えてみましょう。</p>
+                    
+                    <!-- 職業グリッド (14個の選択肢に拡張：高校生向けにリファクタリングされた表現) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" id="career-options">
+                        <!-- 大卒 1: 総合商社総合職 -->
+                        <button onclick="selectCareer('trading', 420000)" id="btn-career-trading" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-trading">大卒</span>
+                                <i class="fa-solid fa-briefcase text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-trading">グローバル商社（海外ビジネス・貿易）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-1">月給額面:</span> <span class="font-bold text-slate-800">420,000円</span></div>
+                        </button>
+
+                        <!-- 大卒 2: 大卒ITエンジニア -->
+                        <button onclick="selectCareer('engineer_univ', 380000)" id="btn-career-engineer_univ" class="career-btn border-2 border-indigo-600 bg-indigo-50/50 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-engineer-univ">大卒</span>
+                                <i class="fa-solid fa-laptop-code text-indigo-600 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-engineer-univ">IT企業エンジニア（システム開発・大卒）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-2">月給額面:</span> <span class="font-bold text-slate-800">380,000円</span></div>
+                        </button>
+
+                        <!-- 大卒 3: メガバンク金融総合職 -->
+                        <button onclick="selectCareer('banker', 400000)" id="btn-career-banker" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-banker">大卒</span>
+                                <i class="fa-solid fa-money-bill-trend-up text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-banker">大手メガバンク（お金と投資のプロ）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-3">月給額面:</span> <span class="font-bold text-slate-800">400,000円</span></div>
+                        </button>
+
+                        <!-- 大卒 4: 大卒一般企業総合職 -->
+                        <button onclick="selectCareer('general_corp', 300000)" id="btn-career-general_corp" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-general-corp">大卒</span>
+                                <i class="fa-solid fa-user-tie text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-general-corp">一般的な会社員（営業・企画・管理）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-4">月給額面:</span> <span class="font-bold text-slate-800">300,000円</span></div>
+                        </button>
+
+                        <!-- 大卒 5: 地方公務員 -->
+                        <button onclick="selectCareer('officer', 280000)" id="btn-career-officer" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-officer">大卒</span>
+                                <i class="fa-solid fa-building text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-officer">地方公務員（市役所職員・先生など）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-5">月給額面:</span> <span class="font-bold text-slate-800">280,000円</span></div>
+                        </button>
+
+                        <!-- 専門・短大卒 1: 専門卒ITエンジニア -->
+                        <button onclick="selectCareer('engineer_voc', 320000)" id="btn-career-engineer_voc" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-engineer-voc">専門卒</span>
+                                <i class="fa-solid fa-laptop-code text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-engineer-voc">IT企業エンジニア（システム開発・専門卒）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-6">月給額面:</span> <span class="font-bold text-slate-800">320,000円</span></div>
+                        </button>
+
+                        <!-- 専門・短大卒 2: 看護師・医療職 -->
+                        <button onclick="selectCareer('nurse', 330000)" id="btn-career-nurse" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-nurse">専門卒</span>
+                                <i class="fa-solid fa-user-nurse text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-nurse">看護師など（病院・医療の専門職）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-7">月給額面:</span> <span class="font-bold text-slate-800">330,000円</span></div>
+                        </button>
+
+                        <!-- 専門・短大卒 3: 美容師・クリエイティブ職 -->
+                        <button onclick="selectCareer('beautician', 240000)" id="btn-career-beautician" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-beautician">専門卒</span>
+                                <i class="fa-solid fa-scissors text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-beautician">美容師・ヘアスタイリスト（専門職）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-8">月給額面:</span> <span class="font-bold text-slate-800">240,000円</span></div>
+                        </button>
+
+                        <!-- 専門・短大卒 4: 保育士・介護福祉士 -->
+                        <button onclick="selectCareer('care', 220000)" id="btn-career-care" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-care">短大・専門卒</span>
+                                <i class="fa-solid fa-child text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-care">保育士・介護福祉士（こども・高齢者支援）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-9">月給額面:</span> <span class="font-bold text-slate-800">220,000円</span></div>
+                        </button>
+
+                        <!-- 高卒 1: 建築技能職・大工 -->
+                        <button onclick="selectCareer('construction', 300000)" id="btn-career-construction" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-orange-500 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-construction">高卒</span>
+                                <i class="fa-solid fa-hammer text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-construction">建築技能職・大工さん（現場リーダー）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-10">月給額面:</span> <span class="font-bold text-slate-800">300,000円</span></div>
+                        </button>
+
+                        <!-- 高卒 2: メーカー工場技能職 -->
+                        <button onclick="selectCareer('factory', 270000)" id="btn-career-factory" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-orange-500 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-factory">高卒</span>
+                                <i class="fa-solid fa-industry text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-factory">メーカー工場スタッフ（モノづくり技能職）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-11">月給額面:</span> <span class="font-bold text-slate-800">270,000円</span></div>
+                        </button>
+
+                        <!-- 高卒 3: 飲食・サービス業 -->
+                        <button onclick="selectCareer('service', 230000)" id="btn-career-service" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-orange-500 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-service">高卒想定</span>
+                                <i class="fa-solid fa-utensils text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-service">飲食店スタッフ・アパレル販売員など</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-12">月給額面:</span> <span class="font-bold text-slate-800">230,000円</span></div>
+                        </button>
+
+                        <!-- 学歴不問 1: 動画配信者・クリエイター -->
+                        <button onclick="selectCareer('freelance', 350000)" id="btn-career-freelance" class="career-btn border-2 border-indigo-600 bg-indigo-50/50 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-purple-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-freelance">学歴不問</span>
+                                <i class="fa-solid fa-video text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-freelance">YouTuber・動画クリエイター（個人事業）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-13">月給額面:</span> <span class="font-bold text-slate-800">350,000円</span></div>
+                        </button>
+
+                        <!-- 学歴不問 2: 一般事務派遣社員 -->
+                        <button onclick="selectCareer('temp_staff', 160000)" id="btn-career-temp_staff" class="career-btn border-2 border-slate-200 rounded-xl p-4 text-left transition-all hover:border-indigo-600 focus:outline-none">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-purple-600 text-white text-[10px] px-2 py-0.5 rounded font-bold" id="career-tag-temp-staff">学歴不問</span>
+                                <i class="fa-solid fa-file-invoice text-slate-400 text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2" id="career-name-temp-staff">オフィスの一般事務（派遣契約社員）</h3>
+                            <div class="mt-2 text-sm"><span class="text-slate-400 text-xs" id="lbl-gross-14">月給額面:</span> <span class="font-bold text-slate-800">160,000円</span></div>
+                        </button>
+                    </div>
+                    
+                    <!-- 補足説明 -->
+                    <div id="step5-info" class="mt-4 bg-indigo-50 border-l-4 border-indigo-500 p-3 rounded-r-lg text-xs text-indigo-900">
+                        <i class="fa-solid fa-graduation-cap mr-1"></i>
+                        <strong>学歴とスタートラインの違い：</strong> 大卒は「初任給が高く、将来の給与が上がりやすい」傾向にあります。しかし、進学に多額の学費（奨学金）が必要になります。一方で、高卒は「早く働き始めるため、4年間の収入実績を先に作れる」というメリットがあります。
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- 右カラム：ダッシュボード (計算結果) -->
+            <div class="lg:col-span-5">
+                <div class="bg-indigo-950 text-white rounded-3xl p-6 shadow-xl sticky top-4 space-y-6">
+                    
+                    <div class="border-b border-indigo-900/60 pb-4">
+                        <span id="lbl-realtime" class="text-indigo-300 text-xs font-bold tracking-widest block mb-1">REAL-TIME DASHBOARD</span>
+                        <h2 id="lbl-result-title" class="text-2xl font-black">30歳時点のリアル家計簿</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-indigo-900/50 rounded-2xl p-4 border border-indigo-800/40">
+                            <span id="lbl-takehome-head" class="text-indigo-300 text-xs block mb-1"><i class="fa-solid fa-wallet mr-1"></i> 世帯の手取り月収</span>
+                            <span class="text-2xl font-black text-amber-400" id="takehome-display">304,000円</span>
+                            <span class="text-[10px] text-indigo-200/80 block mt-1" id="gross-display">（額面月給：38万円）</span>
+                        </div>
+                        <div class="bg-indigo-900/50 rounded-2xl p-4 border border-indigo-800/40">
+                            <span id="lbl-expense-head" class="text-indigo-300 text-xs block mb-1"><i class="fa-solid fa-receipt mr-1"></i> 支出合計</span>
+                            <span class="text-2xl font-black text-white" id="total-expense-display">172,000円</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-900/80 rounded-2xl p-5 border border-indigo-800 flex justify-between items-center">
+                        <div>
+                            <span id="lbl-surplus-head" class="text-amber-400 text-xs font-bold block mb-1"><i class="fa-solid fa-piggy-bank mr-1"></i> 毎月の貯金額 ＆ 自由に使えるお金</span>
+                            <h3 class="text-3xl font-black tracking-tight text-white" id="surplus-display">132,000円</h3>
+                        </div>
+                        <div class="flex-shrink-0 w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold bg-amber-400 text-indigo-950 shadow-inner" id="health-emoji">
+                            😆
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-indigo-300 mb-1">
+                            <span id="lbl-health-rate">家計の健全度（貯蓄率）</span>
+                            <span id="health-rate-display">43.4 %</span>
+                        </div>
+                        <div class="w-full bg-indigo-900/60 rounded-full h-3 overflow-hidden">
+                            <div id="health-bar" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full transition-all duration-500" style="width: 43%;"></div>
+                        </div>
+                        <p id="health-text" class="text-xs text-indigo-200 mt-2 bg-indigo-900/40 p-3 rounded-lg border border-indigo-800/30"></p>
+                    </div>
+
+                    <!-- SVG 支出内訳グラフ（6セグメント） -->
+                    <div class="bg-indigo-900/30 rounded-2xl p-4 border border-indigo-800/20">
+                        <h4 id="lbl-pie-title" class="text-xs font-bold text-indigo-300 mb-3"><i class="fa-solid fa-chart-pie mr-1"></i> 支出内訳グラフ</h4>
+                        <div class="flex flex-col sm:flex-row items-center gap-6 justify-center">
+                            <div class="relative w-36 h-36 flex-shrink-0">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" fill="transparent" stroke="#1e1e38" stroke-width="12" />
+                                    <circle id="chart-segment-rent" cx="50" cy="50" r="40" fill="transparent" stroke="#f43f5e" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                    <circle id="chart-segment-utilities" cx="50" cy="50" r="40" fill="transparent" stroke="#3b82f6" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                    <circle id="chart-segment-food" cx="50" cy="50" r="40" fill="transparent" stroke="#10b981" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                    <circle id="chart-segment-trans" cx="50" cy="50" r="40" fill="transparent" stroke="#eab308" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                    <circle id="chart-segment-child" cx="50" cy="50" r="40" fill="transparent" stroke="#f97316" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                    <circle id="chart-segment-others" cx="50" cy="50" r="40" fill="transparent" stroke="#a855f7" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span id="chart-center-percent" class="text-[14px] font-black text-white">172k</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-indigo-200">
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#f43f5e] rounded-sm"></span><span>住居・ローン: <strong id="legend-rent">75k</strong></span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#10b981] rounded-sm"></span><span>食費: <strong id="legend-food">40k</strong></span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#3b82f6] rounded-sm"></span><span>光熱・通信: <strong id="legend-utilities">22k</strong></span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#eab308] rounded-sm"></span><span>移動・車: <strong id="legend-trans">5k</strong></span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#f97316] rounded-sm"></span><span>子育て・教育: <strong id="legend-child">0k</strong></span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#a855f7] rounded-sm"></span><span>その他・趣味: <strong id="legend-others">30k</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- コラム・学習資料 -->
+    <section class="bg-white border-t border-slate-200 py-12 px-4 mt-12">
+        <div class="max-w-4xl mx-auto space-y-8">
+            <!-- コラム 1 (学歴と将来のキャリア設計) -->
+            <div class="space-y-4">
+                <h3 id="footer-header-edu" class="text-2xl font-black text-slate-900 text-center">進路選び（学歴）と「将来のお金」の関係性</h3>
+                <p id="footer-body-edu" class="text-slate-600 leading-relaxed text-sm md:text-base">
+                    日本では、「大卒」と「高卒・専門卒」で平均的な賃金に差があるのは事実です（大卒・院卒の生涯年収は高卒と比べて一般的に数千万円高い傾向にあります）。
+                    しかし、**「進学コスト」**という重要な側面も無視できません。
+                    大学進学には4年間で数百万円の学費がかかり、多くの学生が奨学金（＝将来返す必要のある借金）を借りて進学しています。シミュレーターで「ITエンジニア（大卒）」と「大学奨学金返済」をセットで選択した場合と、「メーカー技能職（高卒）」で「返済なし」を選んだ場合を比較してみましょう。
+                    18歳から早く働いて貯金を始める道と、学費のハードルを越えて将来の給与アップを目指す道、自分ならどちらのキャリアをデザインしますか？
+                </p>
+            </div>
+            
+            <!-- コラム 2 (住宅論争) -->
+            <div class="space-y-4 pt-6 border-t border-slate-200">
+                <h3 id="footer-header" class="text-2xl font-black text-slate-900 text-center">賃貸 vs 持ち家 論争</h3>
+                <p id="footer-body" class="text-slate-600 leading-relaxed text-sm md:text-base">
+                    ライフプランの大きな選択肢の1つが「賃貸か持ち家か」です。
+                    一般的に「持ち家は資産になる」と言われますが、30歳で購入して35年ローンを組むと、**完済するのは65歳**（定年退職の年齢）になります。また、家を購入すると、毎月の返済以外にも「固定資産税」などの税金や、十数年ごとにかかる「修繕メンテナンス費用（外壁や屋根のリフォームなど）」をすべて自己責任で支払う必要があります。
+                    自分のライフスタイルや将来の移動・転勤の可能性に合わせて、どちらが合っているかシミュレーターで比較してみましょう。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-8 text-xs border-t border-slate-800">
+        <p id="footer-copyright">&copy; 2026 30歳のリアル支出シミュレーター. 高校家庭科・金融教育補助アプリ.</p>
+    </footer>
+
+    <!-- 制御用スクリプト & 多言語対応オブジェクト -->
+    <script>
+        // バイリンガル（トリリンガル）対応用テキスト辞書 (日本語, 英語, 中国語)
+        const i18nDict = {
+            ja: {
+                badgeSub: "高校生向けライフプランニング教材 (V5.4)",
+                mainTitle: "30歳のリアル支出シミュレーター",
+                step1Title: "ライフステージと家族構成",
+                step1Desc: "誰と暮らすかで家計支出は大きく変化します。また、共働きか専業主婦/主夫世帯か（ダブルインカムの有無）で世帯全体の収入も変わります。",
+                lbl_family_1: "① 30歳時点の家族構成",
+                opt_fam_single: "独身",
+                opt_fam_couple: "夫婦ふたり",
+                opt_fam_kid1: "子ども1人",
+                opt_fam_kid2: "子ども2人",
+                dual_income_title: "② 共働き（ダブルインカム）にする？",
+                dual_income_desc: "パートナーも仕事を持ち、世帯の手取り収入を増やします。（月給手取り18万円を加算）",
+                dual_income_on: "共働き (+18万)",
+                dual_income_off: "片働き",
+                education_title: "③ 子育て・教育プラン（子ども1人あたり目安）",
+                opt_edu_public: "公立安心コース (+30,000円/人)",
+                opt_edu_public_sub: "公立校中心 ＋ 普段の習い事",
+                opt_edu_private: "私立こだわりコース (+60,000円/人)",
+                opt_edu_private_sub: "私立中高・塾・専門的なお稽古",
+                education_tip: "※養育費（食費増・医療費・衣類・おもちゃ等）と教育・習い事費を含んだ30歳時点の月額目安です。",
+                step2Title: "どこに住む？ どう移動する？",
+                lbl_area: "① 居住エリア",
+                lbl_housing: "② 住まいの形態",
+                housing_rent: "賃貸（アパート等）",
+                housing_buy: "持ち家（住宅ローン）",
+                rent_label_rent: "毎月の家賃（家族構成で必要な部屋数が変わるため変動）",
+                rent_label_buy: "毎月の住宅ローン返済額（スライダーで金額を調整）",
+                buy_extra_text: "<strong>持ち家の隠れたコスト：</strong> 毎月のローン返済（上記スライダー金額）に加えて、**固定資産税**や、マンション・一戸建ての修繕に備えた**修繕積立金**として、自動で **15,000円/月** が住居支出に上乗せされています！",
+                lbl_transport: "③ 移動手段",
+                trans_train: "電車・自転車",
+                trans_car: "自家用車（維持）",
+                trans_desc_train: "電車移動が中心。通勤手当があるため自己負担は少額です。",
+                trans_desc_car: "自家用車所有。ローンや維持費で合計約35,000円/月が消費されます。",
+                area_car_warning_text: "<strong>現実のアドバイス：</strong> 地方での生活は、子どもがいると病院や保育園、習い事の送り迎えなど、車がないと生活が非常に厳しくなります！",
+                step3Title: "学歴と奨学金の返済",
+                scholarship_title: "大学・専門進学時の奨学金返済",
+                scholarship_desc: "毎月 15,000円の返済義務（30歳時点でも続いていると仮定）",
+                scholarship_on: "あり (+15,000円)",
+                scholarship_off: "なし",
+                step4Header: "毎日の「食費」と「趣味・推し活」",
+                food_label_text: "毎月の基本食費（自炊・外食）",
+                food_tip_text: "※家族構成（子どもや夫婦）を選択すると、この食費は人数比率に合わせて自動でスケール（増額）されます。",
+                hobby_label_text: "趣味・オタ活の予算レベル（あなた個人の趣味）",
+                hobby_low: "ミニマム（1万円）",
+                hobby_mid: "標準的（3万円）",
+                hobby_high: "推し活全開（6万円）",
+                step5Title: "職業（あなたの収入と学歴区分）を選ぼう",
+                step5Desc: "学歴や職業によって30歳時点の給与は異なります（社会保険料などで約20%が自動で差し引かれます）。選んだ「暮らし」を支えるために、どの職業と収入が必要か、最後に考えてみましょう。",
+                step5Info: "<i class='fa-solid fa-circle-info mr-1'></i> <strong>社会保険料のヒント：</strong> 動画配信者のようなフリーランスは、会社員のように給料から自動で引かれない代わりに、自分で「国民健康保険」や「国民年金」を全額納める必要があります。",
+                career_trading: "グローバル商社（海外ビジネス・貿易）",
+                career_tag_trading: "大卒",
+                career_engineer_univ: "IT企業エンジニア（システム開発・大卒）",
+                career_tag_engineer_univ: "大卒",
+                career_banker: "大手メガバンク（お金と投資のプロ）",
+                career_tag_banker: "大卒",
+                career_general_corp: "一般的な会社員（営業・企画・管理）",
+                career_tag_general_corp: "大卒",
+                career_officer: "地方公務員（市役所職員・先生など）",
+                career_tag_officer: "大卒",
+                career_engineer_voc: "IT企業エンジニア（システム開発・専門卒）",
+                career_tag_engineer_voc: "専門卒",
+                career_nurse: "看護師など（病院・医療の専門職）",
+                career_tag_nurse: "専門卒",
+                career_beautician: "美容師・ヘアスタイリスト（専門職）",
+                career_tag_beautician: "専門卒",
+                career_care: "保育士・介護福祉士（こども・高齢者支援）",
+                career_tag_care: "短大・専門卒",
+                career_construction: "建築技能職・大工さん（現場リーダー）",
+                career_tag_construction: "高卒",
+                career_factory: "メーカー工場スタッフ（モノづくり技能職）",
+                career_tag_factory: "高卒",
+                career_service: "飲食店スタッフ・アパレル販売員など",
+                career_tag_service: "高卒想定",
+                career_freelance: "YouTuber・動画クリエイター（個人事業）",
+                career_tag_freelance: "学歴不問",
+                career_temp_staff: "一般事務の派遣社員（オフィスワーク）",
+                career_tag_temp_staff: "学歴不問",
+                lbl_gross: "月給額面:",
+                lbl_realtime: "REAL-TIME DASHBOARD",
+                lbl_result_title: "30歳時点のリアル家計簿",
+                lbl_takehome_head: "<i class='fa-solid fa-wallet mr-1'></i> 世帯の手取り月収",
+                lbl_expense_head: "<i class='fa-solid fa-receipt mr-1'></i> 支出合計",
+                lbl_surplus_head: "<i class='fa-solid fa-piggy-bank mr-1'></i> 毎月の貯金額 ＆ 自由に使えるお金",
+                lbl_health_rate: "家計の健全度（貯蓄率）",
+                lbl_pie_title: "<i class='fa-solid fa-chart-pie mr-1'></i> 支出内訳グラフ",
+                leg_housing: "住居・ローン",
+                leg_food: "食費",
+                leg_utilities: "光熱・通信",
+                leg_trans: "移動・車",
+                leg_child: "子育て・教育",
+                leg_others: "趣味・その他",
+                footer_header_edu: "進路選び（学歴）と「将来のお金」の関係性",
+                footer_body_edu: "日本では、「大卒」と「高卒・専門卒」で平均的な賃金に差があるのは事実です（大卒・院卒の生涯年収は高卒と比べて一般的に数千万円高い傾向にあります）。しかし、**「進学コスト」**という重要な側面も無視できません。大学進学には4年間で数百万円の学費がかかり、多くの学生が奨学金（＝将来返す必要のある借金）を借りて進学しています。シミュレーターで「ITエンジニア（大卒）」と「大学奨学金返済」をセットで選択した場合と、「メーカー技能職（高卒）」で「返済なし」を選んだ場合を比較してみましょう。18歳から早く働いて貯金を始める道と、学費のハードルを越えて将来の給与アップを目指す道、自分ならどちらのキャリアをデザインしますか？",
+                footer_header: "高校生のみなさんへ：賃貸 vs 持ち家 論争",
+                footer_body: "ライフプランの大きな選択肢の1つが「賃貸か持ち家か」です。一般的に「持ち家は資産になる」と言われますが、30歳で購入して35年ローンを組むと、**完済するのは65歳**になります。また、家を購入すると、毎月の返済以外にも「固定資産税」などの税金や、十数年ごとにかかる「修繕メンテナンス費用」をすべて自己責任で支払う必要があります。自分のライフスタイルや将来の移動・転勤の可能性に合わせて比較してみましょう。",
+                footer_copyright: "&copy; 2026 30歳のリアル支出シミュレーター. 高校家庭科・金融教育補助アプリ.",
+                currency: "円"
+            },
+            en: {
+                badgeSub: "Life Planning Material for High School Students (V5.4)",
+                mainTitle: "30-Year-Old Life Budget Simulator",
+                step1Title: "1. Family Composition & Lifestyles",
+                step1Desc: "Household expenses scale based on whom you live with. Dual-income options dramatically boost your household take-home income.",
+                lbl_family_1: "① Family Stage at Age 30",
+                opt_fam_single: "Single",
+                opt_fam_couple: "Married (No Kids)",
+                opt_fam_kid1: "Married w/ 1 Kid",
+                opt_fam_kid2: "Married w/ 2 Kids",
+                dual_income_title: "② Choose Dual-Income (Double Income)?",
+                dual_income_desc: "Your partner also works, adding their take-home income to your budget (+180,000 JPY/month).",
+                dual_income_on: "Dual Income (+180k)",
+                dual_income_off: "Single Income",
+                education_title: "③ Childcare & Education Plan (Per Kid Cost)",
+                opt_edu_public: "Public Path (+30,000 JPY/kid)",
+                opt_edu_public_sub: "Public schools + local hobbies",
+                opt_edu_private: "Private Path (+60,000 JPY/kid)",
+                opt_edu_private_sub: "Private schools + prep schools + elite activities",
+                education_tip: "*Estimated cost includes meals, toys, clothes, healthcare, school tuitions, and cram schools.",
+                step2Title: "2. Housing & Transportation",
+                lbl_area: "① Living Location",
+                lbl_housing: "② Housing Status",
+                housing_rent: "Rental Apartment",
+                housing_buy: "Homeowner (Mortgage)",
+                rent_label_rent: "Monthly Rent (scales dynamically based on family size)",
+                rent_label_buy: "Monthly Mortgage Repayment (use slider to adjust)",
+                buy_extra_text: "<strong>Hidden Costs of Owning a Home:</strong> In addition to the mortgage repayment (set above), <strong>Property Tax</strong> (annual tax) and <strong>Maintenance Reserve Funds</strong> (remodeling/repairs) auto-adds **15,000 JPY/month** to your housing expense!",
+                lbl_transport: "③ Mode of Transport",
+                trans_train: "Train & Bicycle",
+                trans_car: "Own Private Car",
+                trans_desc_train: "Mainly city trains. Commuting allowance from your employer covers most of the cost.",
+                trans_desc_car: "Car ownership. Adding monthly loan, gas, car tax, auto insurance, and inspections (~35,000 JPY/month).",
+                area_car_warning_text: "<strong>Reality Check:</strong> Living in rural/suburban areas with kids is extremely challenging without a car (accessing hospitals, preschools, and grocery shopping).",
+                step3Title: "3. Scholarship Repayments",
+                scholarship_title: "College/Vocational Student Loans",
+                scholarship_desc: "repayment obligations of 15,000 JPY/month (takes about 15-20 years)",
+                scholarship_on: "Yes (+15,000 JPY)",
+                scholarship_off: "None",
+                step4Header: "4. Daily Food & Hobby Budgets",
+                food_label_text: "Monthly Baseline Food Budget (Cooking & Eating Out)",
+                food_tip_text: "*Food cost automatically scales up when switching family composition from Single to Married or Having Kids.",
+                hobby_label_text: "Personal Hobbies & Entertainment (for you only)",
+                hobby_low: "Minimum (10,000 JPY)",
+                hobby_mid: "Standard (30,000 JPY)",
+                hobby_high: "Fandom Life! (60,000 JPY)",
+                step5Title: "5. Choose Your Profession & Education Degree",
+                step5Desc: "Salary at age 30 differs significantly by degree and industry (approx. 20% is auto-deducted for social insurance and taxes). Let's think about which job and income are needed to support your desired lifestyle.",
+                step5Info: "<i class='fa-solid fa-circle-info mr-1'></i> <strong>Self-employment Hack:</strong> Unlike employees, freelancers/influencers must pay their own national health insurance and pension directly instead of automatic payroll deduction.",
+                career_trading: "Global Trading House (Sogo Shosha)",
+                career_tag_trading: "Univ Grad",
+                career_engineer_univ: "IT Engineer (Univ)",
+                career_tag_engineer_univ: "Univ Grad",
+                career_banker: "Investment Banker",
+                career_tag_banker: "Univ Grad",
+                career_general_corp: "Corporate Generalist (Univ)",
+                career_tag_general_corp: "Univ Grad",
+                career_engineer_voc: "IT Engineer (Vocational)",
+                career_tag_engineer_voc: "Vocational",
+                career_officer: "Public Servant",
+                career_tag_officer: "Univ Grad",
+                career_nurse: "Registered Nurse",
+                career_tag_nurse: "Vocational",
+                career_beautician: "Hair Stylist / Beautician",
+                career_tag_beautician: "Vocational",
+                career_care: "Childcare / Welfare Worker",
+                career_tag_care: "Vocational",
+                career_construction: "Construction Specialist / Builder",
+                career_tag_construction: "High School",
+                career_factory: "Factory Tech Specialist",
+                career_tag_factory: "High School",
+                career_service: "Food & Hospitality",
+                career_tag_service: "High School",
+                career_freelance: "Influencer / Video Creator",
+                career_tag_freelance: "No Degree Req.",
+                career_temp_staff: "Office Temp-Staff",
+                career_tag_temp_staff: "No Degree Req.",
+                lbl_gross: "Gross Salary:",
+                lbl_realtime: "REAL-TIME DASHBOARD",
+                lbl_result_title: "Monthly Budget Ledger (Age 30)",
+                lbl_takehome_head: "<i class='fa-solid fa-wallet mr-1'></i> Net Household Income",
+                lbl_expense_head: "<i class='fa-solid fa-receipt mr-1'></i> Total Expenses",
+                lbl_surplus_head: "<i class='fa-solid fa-piggy-bank mr-1'></i> Monthly Savings / Pocket Money",
+                lbl_health_rate: "Household Health (Savings Rate)",
+                lbl_pie_title: "<i class='fa-solid fa-chart-pie mr-1'></i> Spending Spending Breakdown Chart",
+                leg_housing: "Housing/Mortgage",
+                leg_food: "Food",
+                leg_utilities: "Utilities/Phone",
+                leg_trans: "Transport/Car",
+                leg_child: "Childcare/Edu",
+                leg_others: "Hobbies/Others",
+                footer_header_edu: "Career Path (Academic Degrees) & 'Future Money' Connections",
+                footer_body_edu: "In Japan, a statistical wage gap exists between college/graduate degrees and high school/vocational degrees (with college degrees earning higher lifetime earnings). However, the initial education cost is massive. College can require millions of yen, causing many students to take out scholarships (loans) with 15-20 year repayment obligations. Compare 'IT Engineer (College Grad)' + 'Student Loan repayment ON' with 'Factory Specialist (High School Grad)' + 'Repayment OFF'. Which career path will you design?",
+                footer_header: "To High School Students: Renting vs. Buying a Home",
+                footer_body: "Choosing between renting and buying is one of life's biggest milestones. Owning a house is a valuable asset, but taking out a 35-year mortgage at age 30 means you will be paying it off **until age 65**. Homeowners must pay property taxes every year and are fully responsible for structural renovations (repainting, fixing roofs) which are covered by landlords in rental properties. Check which option fits your future dreams and career flexibility!",
+                footer_copyright: "&copy; 2026 30-Year-Old Life Budget Simulator. Educational Material.",
+                currency: " JPY"
+            },
+            zh: {
+                badgeSub: "高中生生涯规划教材 (V5.4)",
+                mainTitle: "30岁真实收支模拟器",
+                step1Title: "1. 人生阶段与家庭构成",
+                step1Desc: "家庭支出的变化很大程度上取决于你和谁一起生活。此外，选择双职工（双薪家庭）将大幅增加家庭的总收入。",
+                lbl_family_1: "① 30岁时的家庭构成",
+                opt_fam_single: "单身",
+                opt_fam_couple: "夫妻两人",
+                opt_fam_kid1: "1个孩子",
+                opt_fam_kid2: "2个孩子",
+                dual_income_title: "② 选择双职工（双薪家庭）吗？",
+                dual_income_desc: "配偶也有工作，从而增加家庭的可支配收入。（每月增加18万日元手头可支配收入）",
+                dual_income_on: "双职工 (+18万)",
+                dual_income_off: "单职工",
+                education_title: "③ 育儿与教育方案（按每个孩子估算）",
+                opt_edu_public: "公立安心方案 (+30,000日元/人)",
+                opt_edu_public_sub: "以公立学校为主 + 普通兴趣班",
+                opt_edu_private: "私立精英方案 (+60,000日元/人)",
+                opt_edu_private_sub: "私立初高中 + 补习班 + 专业特长班",
+                education_tip: "※包含伙食费增加、医疗费、衣物、玩具以及学费、补习班等费用，是30岁时的月度估算参考。",
+                step2Title: "2. 居住地与交通工具选择",
+                lbl_area: "① 居住区域",
+                lbl_housing: "② 住房形式",
+                housing_rent: "租房（公寓等）",
+                housing_buy: "买房（住房贷款）",
+                rent_label_rent: "每月房租（根据家庭构成所需的房间数自动调整）",
+                rent_label_buy: "每月住房贷款还款额（使用滑块调整）",
+                buy_extra_text: "<strong>买房的隐形成本：</strong> 除了每月的贷款还款（上方滑块金额）外，作为每年需缴纳的**固定资产税**，以及为未来外墙粉刷或公寓修缮准备的**修缮基金**，每月会自动额外加上 **15,000日元** 的住房支出！",
+                lbl_transport: "③ 交通工具",
+                trans_train: "电车·自行车",
+                trans_car: "私家车（维持费）",
+                trans_desc_train: "以电车出行为主。由于有交通补贴（公司发放），个人负担非常少。",
+                trans_desc_car: "拥有私家车。加上每月的车贷、汽油费、汽车税、汽车保险等，每月共计消费约35,000日元。",
+                area_car_warning_text: "<strong>现实建议：</strong> 在地方城市生活，如果有孩子，去医院、接送幼儿园、上兴趣班等，没有车生活将会变得非常艰难！",
+                step3Title: "3. 学历与奖学金还款",
+                scholarship_title: "大学·大专期间的奖学金还款",
+                scholarship_desc: "每月需偿还 15,000日元（假设30岁时仍在偿还）",
+                scholarship_on: "有 (+15,000日元)",
+                scholarship_off: "无",
+                step4Header: "4. 每日“伙食费”与“兴趣·追星”",
+                food_label_text: "每月基本伙食费（自炊·外食）",
+                food_tip_text: "※选择家庭构成（孩子或夫妻）后，该伙食费将根据人数比例自动等比放大（增加）。",
+                hobby_label_text: "兴趣·追星预算级别（你个人的兴趣爱好）",
+                hobby_low: "极简（1万日元）",
+                hobby_mid: "普通（3万日元）",
+                hobby_high: "全情投入（6万日元）",
+                step5Title: "5. 职业选择（你的收入与学历类别）",
+                step5Desc: "学历与职业的不同会对30岁时的平均基本月薪产生巨大影响（社会保险和税金会自动扣除约20%）。让我们在最后思考，需要什么样的职业和收入来支撑你所选择的“生活形式”。",
+                step5Info: "<i class='fa-solid fa-graduation-cap mr-1'></i> <strong>学历与起跑线的差异：</strong> 大学毕业生通常拥有更高的起薪以及更好的后续涨薪潜力。但大学进学需承担不菲的学费。相反，高中毕业生提前4年进入社会工作，可以无债一身轻地开启理财积累。",
+                career_trading: "全球性综合商社（跨国业务·贸易）",
+                career_tag_trading: "大学毕业",
+                career_engineer_univ: "IT企业工程师（系统开发·大学毕业）",
+                career_tag_engineer_univ: "大学毕业",
+                career_banker: "大型骨干银行（金融与理财专家）",
+                career_tag_banker: "大学毕业",
+                career_general_corp: "普通公司职员（销售·企划·行政）",
+                career_tag_general_corp: "大学毕业",
+                career_officer: "地方公务员（市役所职员·教师等）",
+                career_tag_officer: "大学毕业",
+                career_engineer_voc: "IT企业工程师（系统开发·专科毕业）",
+                career_tag_engineer_voc: "专科毕业",
+                career_nurse: "护士及其他（医院·医疗专业人员）",
+                career_tag_nurse: "专科毕业",
+                career_beautician: "美发师·形象设计师（专业技能）",
+                career_tag_beautician: "专科毕业",
+                career_care: "幼教老师·看护师（儿童与老人看护）",
+                career_tag_care: "专科毕业",
+                career_construction: "建造技能工人·木工师傅（现场领班）",
+                career_tag_construction: "高中毕业",
+                career_factory: "制造厂车间技术员（工业制造工匠）",
+                career_tag_factory: "高中毕业",
+                career_service: "餐饮店店员·服装店导购员等",
+                career_tag_service: "高中毕业",
+                career_freelance: "YouTuber·视频自媒体创作者",
+                career_tag_freelance: "学历不问",
+                career_temp_staff: "办公室普通行政事务（派遣员工）",
+                career_tag_temp_staff: "学历不问",
+                lbl_gross: "税前月薪:",
+                lbl_realtime: "实时仪表盘",
+                lbl_result_title: "30岁时的真实收支账本",
+                lbl_takehome_head: "<i class='fa-solid fa-wallet mr-1'></i> 家庭手头月收入",
+                lbl_expense_head: "<i class='fa-solid fa-receipt mr-1'></i> 支出总计",
+                lbl_surplus_head: "<i class='fa-solid fa-piggy-bank mr-1'></i> 每月储蓄 & 自由支配资金",
+                lbl_health_rate: "家庭财务健康度（储蓄率）",
+                lbl_pie_title: "<i class='fa-solid fa-chart-pie mr-1'></i> 支出比例图",
+                leg_housing: "住房·贷款",
+                leg_food: "伙食费",
+                leg_utilities: "水电·通信",
+                leg_trans: "出行·车辆",
+                leg_child: "育儿·教育",
+                leg_others: "兴趣·其他",
+                footer_header_edu: "进学选择（学历）与“未来钱袋”之间的联系",
+                footer_body_edu: "在日本，“大学毕业”与“高中/专科毕业”之间的平均薪资存在明显差距（大学及以上学位的终身收入通常比高中毕业高出数千万日元）。然而，**“进学成本”**这一关键因素同样不能忽视。大学学费动辄数百万日元，许多学生不得不依靠贷款性质 of 助学金进学，并在毕业后背负15至20年的还款压力。我们不妨对比一下：选择“IT工程师（大学毕业）”并开启“助学金还款”，与选择“制造厂技能技术员（高中毕业）”并选择“无债务还款”。哪一种生涯设计更符合你未来的职业规划？",
+                footer_header: "致高中生：租房 vs 买房 争论",
+                footer_body: "人生最大的选择之一就是“租房还是买房”。通常人们会说“买房是资产”，但如果在30岁时买房并办理35年贷款，**还清时已是65岁**（退休年龄）。此外，买房除每月还贷外，还需自行承担每年缴纳的“固定资产税”等税金，以及每十几年一次的“房屋修缮维护费”（如外墙或屋顶翻新）。请结合你自己的生活方式和未来调动工作的可能性，用模拟器来对比看看哪种更适合你。",
+                footer_copyright: "&copy; 2026 30岁真实支出模拟器. 高中家庭科·金融教育辅助应用.",
+                currency: "日元"
+            }
+        };
+
+        // 基本言語ステート (デフォルト: ja)
+        let currentLang = 'ja';
+
+        // 共通ステート (大卒ITエンジニアを初期設定)
+        let currentGrossSalary = 380000; 
+        let currentCareer = 'engineer_univ';
+        let currentArea = 'metro';
+        let currentTransport = 'train';
+        let hasScholarship = false;
+        let currentFood = 40000;
+        let currentHobby = 30000;
+        let currentRent = 75000;
+
+        // 家族構成と子育てステート
+        let currentFamilyStage = 'single'; // single, couple, kid1, kid2
+        let hasDualIncome = false;
+        let currentEducation = 'public'; // public, private
+
+        // 住まいのタイプステート (rent: 賃貸, buy: 持ち家)
+        let currentHousingType = 'rent';
+
+        const UTILITIES_AND_TELECOM = 22000; 
+
+        window.onload = function() {
+            setLanguage('ja'); // 初期ロード時に日本語を適用して再計算
+        };
+
+        // 言語切り替えファンクション (3言語対応)
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            // ボタンの表示切り替え
+            const btnJa = document.getElementById('btn-lang-ja');
+            const btnEn = document.getElementById('btn-lang-en');
+            const btnZh = document.getElementById('btn-lang-zh');
+            
+            if (btnJa) btnJa.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (lang === 'ja' ? "bg-indigo-600 text-white" : "text-indigo-200 hover:text-white");
+            if (btnEn) btnEn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (lang === 'en' ? "bg-indigo-600 text-white" : "text-indigo-200 hover:text-white");
+            if (btnZh) btnZh.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (lang === 'zh' ? "bg-indigo-600 text-white" : "text-indigo-200 hover:text-white");
+
+            const dict = i18nDict[lang];
+            if (!dict) return;
+
+            // 安全なテキスト設定用ヘルパー関数
+            const safeSetText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            // 安全なHTML設定用ヘルパー関数
+            const safeSetHtml = (id, html) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = html;
+            };
+
+            safeSetText('badge-sub', dict.badgeSub);
+            safeSetText('main-title', dict.mainTitle);
+            safeSetText('step1-title', dict.step1Title);
+            safeSetText('step1-desc', dict.step1Desc);
+            safeSetText('step2-title', dict.step2Title);
+            safeSetText('step2-desc', dict.step2Desc);
+            safeSetText('step3-title', dict.step3Title);
+            safeSetText('step4-header', dict.step4Header);
+            safeSetText('step5-title', dict.step5Title);
+            safeSetText('step5-desc', dict.step5Desc);
+            safeSetHtml('step5-info', dict.step5Info);
+            
+            // 職業ラベルの翻訳更新
+            safeSetText('career-name-trading', dict.career_trading);
+            safeSetText('career-tag-trading', dict.career_tag_trading);
+            safeSetText('career-name-engineer-univ', dict.career_engineer_univ);
+            safeSetText('career-tag-engineer-univ', dict.career_tag_engineer_univ);
+            safeSetText('career-name-engineer-voc', dict.career_engineer_voc);
+            safeSetText('career-tag-engineer-voc', dict.career_tag_engineer_voc);
+
+            // 新規追加職種
+            safeSetText('career-name-banker', dict.career_banker);
+            safeSetText('career-tag-banker', dict.career_tag_banker);
+            safeSetText('career-name-general-corp', dict.career_general_corp);
+            safeSetText('career-tag-general-corp', dict.career_tag_general_corp);
+            safeSetText('career-name-beautician', dict.career_beautician);
+            safeSetText('career-tag-beautician', dict.career_tag_beautician);
+            safeSetText('career-name-construction', dict.career_construction);
+            safeSetText('career-tag-construction', dict.career_tag_construction);
+            safeSetText('career-name-temp-staff', dict.career_temp_staff);
+            safeSetText('career-tag-temp-staff', dict.career_tag_temp_staff);
+
+            safeSetText('career-name-officer', dict.career_officer);
+            safeSetText('career-tag-officer', dict.career_tag_officer);
+            safeSetText('career-name-nurse', dict.career_nurse);
+            safeSetText('career-tag-nurse', dict.career_tag_nurse);
+            safeSetText('career-name-factory', dict.career_factory);
+            safeSetText('career-tag-factory', dict.career_tag_factory);
+            safeSetText('career-name-service', dict.career_service);
+            safeSetText('career-tag-service', dict.career_tag_service);
+            safeSetText('career-name-care', dict.career_care);
+            safeSetText('career-tag-care', dict.career_tag_care);
+            safeSetText('career-name-freelance', dict.career_freelance);
+            safeSetText('career-tag-freelance', dict.career_tag_freelance);
+
+            // 各額面月給表示のラベル部分 (14個に拡張)
+            for (let i = 1; i <= 14; i++) {
+                safeSetText(`lbl-gross-${i}`, dict.lbl_gross);
+            }
+
+            // ライフステージ
+            safeSetText('lbl-family-1', dict.lbl_family_1);
+            safeSetText('opt-fam-single', dict.opt_fam_single);
+            safeSetText('opt-fam-couple', dict.opt_fam_couple);
+            safeSetText('opt-fam-kid1', dict.opt_fam_kid1);
+            safeSetText('opt-fam-kid2', dict.opt_fam_kid2);
+
+            safeSetText('dual-income-title', dict.dual_income_title);
+            safeSetText('dual-income-desc', dict.dual_income_desc);
+            
+            safeSetText('education-title', dict.education_title);
+            safeSetText('opt-edu-public', dict.opt_edu_public);
+            safeSetText('opt-edu-public-sub', dict.opt_edu_public_sub);
+            safeSetText('opt-edu-private', dict.opt_edu_private);
+            safeSetText('opt-edu-private-sub', dict.opt_edu_private_sub);
+            safeSetText('education-tip', dict.education_tip);
+
+            // 住宅・エリア
+            safeSetText('lbl-area', dict.lbl_area);
+            safeSetText('lbl-housing', dict.lbl_housing);
+            safeSetText('btn-housing-rent', dict.housing_rent);
+            safeSetText('btn-housing-buy', dict.housing_buy);
+            safeSetHtml('buy-extra-cost-text', dict.buy_extra_text);
+            safeSetText('lbl-transport', dict.lbl_transport);
+            safeSetText('btn-trans-train', dict.trans_train);
+            safeSetText('btn-trans-car', dict.trans_car);
+            safeSetHtml('area-car-warning-text', dict.area_car_warning_text);
+
+            // 奨学金
+            safeSetText('step4-header', dict.step4Header);
+            safeSetText('scholarship-title', dict.scholarship_title);
+            safeSetText('scholarship-desc', dict.scholarship_desc);
+
+            // 趣味・食費
+            safeSetText('food-label-text', dict.food_label_text);
+            safeSetText('food-tip-text', dict.food_tip_text);
+            safeSetText('hobby-label-text', dict.hobby_label_text);
+            safeSetText('btn-hobby-low', dict.hobby_low);
+            safeSetText('btn-hobby-mid', dict.hobby_mid);
+            safeSetText('btn-hobby-high', dict.hobby_high);
+
+            // 右カラムダッシュボードラベル
+            safeSetText('lbl-realtime', dict.lbl_realtime);
+            safeSetText('lbl-result-title', dict.lbl_result_title);
+            safeSetHtml('lbl-takehome-head', dict.lbl_takehome_head);
+            safeSetHtml('lbl-expense-head', dict.lbl_expense_head);
+            safeSetHtml('lbl-surplus-head', dict.lbl_surplus_head);
+            safeSetText('lbl-health-rate', dict.lbl_health_rate);
+            safeSetHtml('lbl-pie-title', dict.lbl_pie_title);
+
+            // グラフ凡例
+            safeSetText('leg-housing', dict.leg_housing);
+            safeSetText('leg-food', dict.leg_food);
+            safeSetText('leg-utilities', dict.leg_utilities);
+            safeSetText('leg-trans', dict.leg_trans);
+            safeSetText('leg-child', dict.leg_child);
+            safeSetText('leg-others', dict.leg_others);
+
+            // フッター学習コラム
+            safeSetText('footer-header-edu', dict.footer_header_edu);
+            safeSetText('footer-body-edu', dict.footer_body_edu);
+            safeSetText('footer-header', dict.footer_header);
+            safeSetText('footer-body', dict.footer_body);
+            safeSetHtml('footer-copyright', dict.footer_copyright);
+
+            // 状態再読み込みして全計算
+            recalculate();
+            checkWarnings();
+        }
+
+        // 職業の選択
+        function selectCareer(careerId, gross) {
+            currentCareer = careerId;
+            currentGrossSalary = gross;
+
+            document.querySelectorAll('.career-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50/50');
+                btn.classList.add('border-slate-200');
+                let icon = btn.querySelector('i');
+                if (icon) {
+                    icon.className = icon.className.replace('text-indigo-600', 'text-slate-400');
+                }
+            });
+
+            const activeBtn = document.getElementById(`btn-career-${careerId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50/50');
+                let activeIcon = activeBtn.querySelector('i');
+                if (activeIcon) {
+                    activeIcon.className = activeIcon.className.replace('text-slate-400', 'text-indigo-600');
+                }
+            }
+
+            recalculate();
+        }
+
+        // 家族構成の選択
+        function selectFamily(stage) {
+            currentFamilyStage = stage;
+
+            document.querySelectorAll('.family-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`btn-family-${stage}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+            }
+
+            // フォームコントロールの有効・無効化
+            const dualIncomeBox = document.getElementById('dual-income-box');
+            const educationBox = document.getElementById('education-box');
+            const rentSlider = document.getElementById('rent-slider');
+
+            if (stage === 'single') {
+                if (dualIncomeBox) dualIncomeBox.classList.add('opacity-50', 'pointer-events-none');
+                if (educationBox) educationBox.classList.add('opacity-50', 'pointer-events-none');
+                
+                if (rentSlider) {
+                    if (currentArea === 'metro') {
+                        rentSlider.min = "40000"; rentSlider.max = "120000"; rentSlider.value = "75000";
+                    } else {
+                        rentSlider.min = "30000"; rentSlider.max = "80000"; rentSlider.value = "45000";
+                    }
+                }
+            } else if (stage === 'couple') {
+                if (dualIncomeBox) dualIncomeBox.classList.remove('opacity-50', 'pointer-events-none');
+                if (educationBox) educationBox.classList.add('opacity-50', 'pointer-events-none');
+                
+                if (rentSlider) {
+                    if (currentArea === 'metro') {
+                        rentSlider.min = "60000"; rentSlider.max = "150000"; rentSlider.value = "100000";
+                    } else {
+                        rentSlider.min = "45000"; rentSlider.max = "100000"; rentSlider.value = "65000";
+                    }
+                }
+            } else {
+                if (dualIncomeBox) dualIncomeBox.classList.remove('opacity-50', 'pointer-events-none');
+                if (educationBox) educationBox.classList.remove('opacity-50', 'pointer-events-none');
+                
+                if (rentSlider) {
+                    if (currentArea === 'metro') {
+                        rentSlider.min = "80000"; rentSlider.max = "180000"; rentSlider.value = "120000";
+                    } else {
+                        rentSlider.min = "55000"; rentSlider.max = "120000"; rentSlider.value = "75000";
+                    }
+                }
+            }
+
+            if (rentSlider) {
+                updateRent(rentSlider.value);
+            }
+            checkWarnings();
+        }
+
+        // 共働きトグル制御
+        function toggleDualIncome() {
+            const toggle = document.getElementById('dual-income-toggle');
+            if (toggle) {
+                hasDualIncome = toggle.checked;
+            }
+            const dict = i18nDict[currentLang];
+            const statusEl = document.getElementById('dual-income-status');
+            if (statusEl) {
+                statusEl.textContent = hasDualIncome ? dict.dual_income_on : dict.dual_income_off;
+            }
+            recalculate();
+        }
+
+        // 教育プラン選択
+        function selectEducation(eduId) {
+            currentEducation = eduId;
+
+            document.querySelectorAll('.edu-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`btn-edu-${eduId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+            }
+
+            recalculate();
+        }
+
+        // 住まいのタイプ選択 (賃貸・持ち家)
+        function selectHousingType(type) {
+            currentHousingType = type;
+
+            document.querySelectorAll('.housing-type-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`btn-housing-${type}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+            }
+
+            const labelText = document.getElementById('rent-label-text');
+            const extraDesc = document.getElementById('buy-extra-cost-desc');
+            const dict = i18nDict[currentLang];
+
+            if (type === 'buy') {
+                if (labelText) labelText.textContent = dict.rent_label_buy;
+                if (extraDesc) extraDesc.classList.remove('hidden');
+            } else {
+                if (labelText) labelText.textContent = dict.rent_label_rent;
+                if (extraDesc) extraDesc.classList.add('hidden');
+            }
+
+            recalculate();
+        }
+
+        // 居住エリアの選択
+        function selectArea(areaId) {
+            currentArea = areaId;
+
+            document.querySelectorAll('.area-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`btn-area-${areaId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+            }
+
+            const rentSlider = document.getElementById('rent-slider');
+            if (rentSlider) {
+                if (currentArea === 'metro') {
+                    if (currentFamilyStage === 'single') {
+                        rentSlider.min = "40000"; rentSlider.max = "120000"; rentSlider.value = "75000";
+                    } else if (currentFamilyStage === 'couple') {
+                        rentSlider.min = "60000"; rentSlider.max = "150000"; rentSlider.value = "100000";
+                    } else {
+                        rentSlider.min = "80000"; rentSlider.max = "180000"; rentSlider.value = "120000";
+                    }
+                } else {
+                    if (currentFamilyStage === 'single') {
+                        rentSlider.min = "30000"; rentSlider.max = "80000"; rentSlider.value = "45000";
+                    } else if (currentFamilyStage === 'couple') {
+                        rentSlider.min = "45000"; rentSlider.max = "100000"; rentSlider.value = "65000";
+                    } else {
+                        rentSlider.min = "55000"; rentSlider.max = "120000"; rentSlider.value = "75000";
+                    }
+                }
+                updateRent(rentSlider.value);
+            }
+            checkWarnings();
+        }
+
+        // 移動手段の選択
+        function selectTransport(transId) {
+            currentTransport = transId;
+
+            document.querySelectorAll('.trans-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`btn-trans-${transId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+            }
+
+            const desc = document.getElementById('trans-desc');
+            const dict = i18nDict[currentLang];
+            if (desc) {
+                if (transId === 'train') {
+                    desc.textContent = dict.trans_desc_train;
+                } else {
+                    desc.textContent = dict.trans_desc_car;
+                }
+            }
+
+            recalculate();
+            checkWarnings();
+        }
+
+        // 奨学金の変更
+        function toggleScholarship() {
+            const toggle = document.getElementById('scholarship-toggle');
+            if (toggle) {
+                hasScholarship = toggle.checked;
+            }
+            const dict = i18nDict[currentLang];
+            const statusEl = document.getElementById('scholarship-status');
+            if (statusEl) {
+                statusEl.textContent = hasScholarship ? dict.scholarship_on : dict.scholarship_off;
+            }
+            recalculate();
+        }
+
+        // 家賃スライダー値の更新
+        function updateRent(val) {
+            currentRent = parseInt(val);
+            const valDisplay = document.getElementById('rent-value-display');
+            if (valDisplay) {
+                valDisplay.textContent = formatYen(currentRent);
+            }
+            recalculate();
+        }
+
+        // 食費スライダー値の更新
+        function updateFood(val) {
+            currentFood = parseInt(val);
+            const valDisplay = document.getElementById('food-value-display');
+            if (valDisplay) {
+                valDisplay.textContent = formatYen(currentFood);
+            }
+            recalculate();
+        }
+
+        // 趣味オタ活の選択
+        function selectHobby(level, cost) {
+            currentHobby = cost;
+            document.querySelectorAll('.hobby-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+            const activeBtn = document.getElementById(`btn-hobby-${level}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900', 'font-bold');
+            }
+            recalculate();
+        }
+
+        // 警告判定
+        function checkWarnings() {
+            const warningBox = document.getElementById('area-car-warning');
+            if (warningBox) {
+                const hasChildren = (currentFamilyStage === 'kid1' || currentFamilyStage === 'kid2');
+                if (currentArea === 'rural' && currentTransport === 'train' && hasChildren) {
+                    warningBox.classList.remove('hidden');
+                } else {
+                    warningBox.classList.add('hidden');
+                }
+            }
+        }
+
+        // 総合再計算
+        function recalculate() {
+            // 1. 世帯手取り月収の計算
+            let takehomeRate = currentCareer === 'freelance' ? 0.75 : 0.80;
+            let takehomeSalary = Math.round(currentGrossSalary * takehomeRate);
+            
+            // 共働き時の手取り上乗せ (+18万円)
+            if (currentFamilyStage !== 'single' && hasDualIncome) {
+                takehomeSalary += 180000;
+            }
+
+            // 2. 支出アイテムの計算
+            let housingCost = currentRent;
+            if (currentHousingType === 'buy') {
+                housingCost += 15000;
+            }
+            
+            // 家族の規模に応じて食費を自動スケール (独身ベースからスケーリング)
+            let foodMultiplier = 1.0;
+            if (currentFamilyStage === 'couple') foodMultiplier = 1.6;
+            else if (currentFamilyStage === 'kid1') foodMultiplier = 2.0;
+            else if (currentFamilyStage === 'kid2') foodMultiplier = 2.4;
+            let scaledFood = Math.round(currentFood * foodMultiplier);
+
+            // 家族の規模に応じて光熱水道費も自動スケール
+            let utilities = UTILITIES_AND_TELECOM;
+            if (currentFamilyStage === 'couple') utilities = 30000;
+            else if (currentFamilyStage === 'kid1') utilities = 36000;
+            else if (currentFamilyStage === 'kid2') utilities = 42000;
+
+            let transCost = currentTransport === 'car' ? 35000 : 5000;
+            let loanRepayment = hasScholarship ? 15000 : 0;
+            let others = currentHobby; // 趣味代
+
+            // 子育て費・教育費
+            let childCost = 0;
+            let kidsCount = 0;
+            if (currentFamilyStage === 'kid1') kidsCount = 1;
+            if (currentFamilyStage === 'kid2') kidsCount = 2;
+
+            if (kidsCount > 0) {
+                let costPerKid = currentEducation === 'private' ? 60000 : 30000;
+                childCost = costPerKid * kidsCount;
+            }
+
+            // 支出総計
+            let totalExpense = housingCost + scaledFood + utilities + transCost + loanRepayment + others + childCost;
+            let surplus = takehomeSalary - totalExpense;
+
+            // 3. UIの更新
+            const takehomeEl = document.getElementById('takehome-display');
+            if (takehomeEl) takehomeEl.textContent = formatYen(takehomeSalary);
+            
+            // 共働きラベル調整
+            let grossLabel = "";
+            if (currentLang === 'ja') {
+                grossLabel = `（額面月給：${formatYen(currentGrossSalary)}）`;
+                if (currentFamilyStage !== 'single' && hasDualIncome) {
+                    grossLabel = `（夫婦共働きの合算手取り）`;
+                }
+            } else if (currentLang === 'en') {
+                grossLabel = `(Gross Base: ${formatYen(currentGrossSalary)})`;
+                if (currentFamilyStage !== 'single' && hasDualIncome) {
+                    grossLabel = `(Combined Partner Take-home)`;
+                }
+            } else {
+                grossLabel = `（税前月薪：${formatYen(currentGrossSalary)}）`;
+                if (currentFamilyStage !== 'single' && hasDualIncome) {
+                    grossLabel = `（夫妻双职工的手头可支配合算）`;
+                }
+            }
+            const grossEl = document.getElementById('gross-display');
+            if (grossEl) grossEl.textContent = grossLabel;
+
+            const totalExpenseEl = document.getElementById('total-expense-display');
+            if (totalExpenseEl) totalExpenseEl.textContent = formatYen(totalExpense);
+            
+            const surplusDisplay = document.getElementById('surplus-display');
+            if (surplusDisplay) surplusDisplay.textContent = formatYen(surplus);
+
+            // 貯蓄率の計算
+            let savingsRate = surplus > 0 ? Math.round((surplus / takehomeSalary) * 1000) / 10 : 0;
+            const healthRateEl = document.getElementById('health-rate-display');
+            if (healthRateEl) healthRateEl.textContent = `${savingsRate} %`;
+
+            const healthBar = document.getElementById('health-bar');
+            const healthEmoji = document.getElementById('health-emoji');
+            const healthText = document.getElementById('health-text');
+
+            if (surplus < 0) {
+                if (surplusDisplay) surplusDisplay.className = "text-3xl font-black tracking-tight text-red-400";
+                if (healthBar) {
+                    healthBar.style.width = "0%";
+                    healthBar.className = "bg-red-500 h-full";
+                }
+                if (healthEmoji) healthEmoji.textContent = "😱";
+                
+                if (healthText) {
+                    if (currentLang === 'ja') {
+                        healthText.innerHTML = `<strong>判定：赤字（破産警報！）</strong>。支出が世帯収入を上回っています！「共働き」をONにするか、地方へ移って住居費を抑える、もしくは車や趣味代、住宅ローンの見直しが必要です。`;
+                    } else if (currentLang === 'en') {
+                        healthText.innerHTML = `<strong>Status: DEFICIT (Bankruptcy Alert!)</strong>. Your spending exceeds your household income! Consider turning on "Dual Income", moving to a cheaper area, or reducing rent/car/hobby expenses.`;
+                    } else {
+                        healthText.innerHTML = `<strong>判定：赤字（破产警报！）</strong>。家庭支出已超过世带总收入！请开启“双职工”模式，或考虑搬往地方城市以节省住房费用，亦或是重新规划车贷、兴趣爱好和房贷。`;
+                    }
+                }
+            } else if (savingsRate < 10) {
+                if (surplusDisplay) surplusDisplay.className = "text-3xl font-black tracking-tight text-amber-400";
+                if (healthBar) {
+                    healthBar.style.width = `${savingsRate}%`;
+                    healthBar.className = "bg-amber-500 h-full";
+                }
+                if (healthEmoji) healthEmoji.textContent = "😓";
+                
+                if (healthText) {
+                    if (currentLang === 'ja') {
+                        healthText.innerHTML = `<strong>判定：カツカツ（要注意）</strong>。貯蓄率が10%未満です。子どもが成長するとさらに大きな資金が必要になります。今のうちに固定費（家賃やローン）を削減して貯金額を増やしましょう！`;
+                    } else if (currentLang === 'en') {
+                        healthText.innerHTML = `<strong>Status: Tight Budget (Warning)</strong>. Your savings rate is below 10%. As children grow older, education costs will spike. It's highly recommended to cut fixed costs to increase your monthly savings rate.`;
+                    } else {
+                        healthText.innerHTML = `<strong>判定：紧巴（需多加注意）</strong>。家庭储蓄率低于10%。随着孩子长大，未来教育经费支出还会剧增。建议从现在起削减固定开销（如房租或贷款），努力提高每月储蓄水平！`;
+                    }
+                }
+            } else if (savingsRate < 20) {
+                if (surplusDisplay) surplusDisplay.className = "text-3xl font-black tracking-tight text-emerald-400";
+                if (healthBar) {
+                    healthBar.style.width = `${savingsRate}%`;
+                    healthBar.className = "bg-emerald-500 h-full";
+                }
+                if (healthEmoji) healthEmoji.textContent = "😊";
+                
+                if (healthText) {
+                    if (currentLang === 'ja') {
+                        healthText.innerHTML = `<strong>判定：順調（合格！）</strong>。家族全員を支えながら、毎月10〜20%を安定して貯蓄に回せています。理想的な将来設計ができている状態です！`;
+                    } else if (currentLang === 'en') {
+                        healthText.innerHTML = `<strong>Status: Healthy (Passed!)</strong>. You are steadily saving 10-20% of your income while supporting your family. This is a very balanced and stable financial layout.`;
+                    } else {
+                        healthText.innerHTML = `<strong>判定：顺遂（合格！）</strong>。在支撑家庭日常开销的同时，每月还能雷打不动地存下10%至20%的储蓄，这属于非常健康的理想人生财务设计！`;
+                    }
+                }
+            } else {
+                if (surplusDisplay) surplusDisplay.className = "text-3xl font-black tracking-tight text-cyan-300";
+                if (healthBar) {
+                    healthBar.style.width = `${savingsRate}%`;
+                    healthBar.className = "bg-cyan-400 h-full";
+                }
+                if (healthEmoji) healthEmoji.textContent = "😎";
+                
+                if (healthText) {
+                    if (currentLang === 'ja') {
+                        healthText.innerHTML = `<strong>判定：超エリート家計</strong>。家族がいながら20%超の高い貯蓄率を誇っています。共働きが上手く機能しているか、極めて効率的な生活コスト管理ができています。`;
+                    } else if (currentLang === 'en') {
+                        healthText.innerHTML = `<strong>Status: Financial Elite</strong>. Your savings rate exceeds 20% even with household expenses. Your double-income synergy is extremely effective, or you manage costs brilliantly.`;
+                    } else {
+                        healthText.innerHTML = `<strong>判定：神级理财家庭</strong>。即便组建了家庭，储蓄率依然高达20%以上！这意味着你们的“双职工”协同模式极其成功，或者说在生活开销的管控上展现了卓越的智慧。`;
+                    }
+                }
+            }
+
+            // 円グラフ更新 (子育て費を含む6セグメント)
+            updateChart(housingCost, scaledFood, utilities, transCost, childCost, loanRepayment + others, totalExpense);
+        }
+
+        // SVG円グラフ描画ロジック（6セグメント対応・ブラウザ互換性の向上）
+        function updateChart(rent, food, util, trans, child, others, total) {
+            const rentPercent = rent / total;
+            const foodPercent = food / total;
+            const utilPercent = util / total;
+            const transPercent = trans / total;
+            const childPercent = child / total;
+            const othersPercent = others / total;
+
+            const unit = 'k';
+            const rEl = document.getElementById('legend-rent');
+            if (rEl) rEl.textContent = `${Math.round(rent / 1000)}${unit}`;
+            const fEl = document.getElementById('legend-food');
+            if (fEl) fEl.textContent = `${Math.round(food / 1000)}${unit}`;
+            const uEl = document.getElementById('legend-utilities');
+            if (uEl) uEl.textContent = `${Math.round(util / 1000)}${unit}`;
+            const tEl = document.getElementById('legend-trans');
+            if (tEl) tEl.textContent = `${Math.round(trans / 1000)}${unit}`;
+            const cEl = document.getElementById('legend-child');
+            if (cEl) cEl.textContent = `${Math.round(child / 1000)}${unit}`;
+            const oEl = document.getElementById('legend-others');
+            if (oEl) oEl.textContent = `${Math.round(others / 1000)}${unit}`;
+            
+            const centerPercentEl = document.getElementById('chart-center-percent');
+            if (centerPercentEl) {
+                centerPercentEl.textContent = `${Math.round(total / 1000)}k`;
+            }
+
+            let accumulatedPercent = 0;
+            const radius = 40;
+            const circumference = 2 * Math.PI * radius; // 251.2
+
+            function setStroke(elementId, percent) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    const dashoffset = circumference - (percent * circumference);
+                    element.style.strokeDashoffset = dashoffset;
+                    element.setAttribute('transform', `rotate(${accumulatedPercent * 360} 50 50)`);
+                }
+                accumulatedPercent += percent;
+            }
+
+            setStroke('chart-segment-rent', rentPercent);
+            setStroke('chart-segment-food', foodPercent);
+            setStroke('chart-segment-utilities', utilPercent);
+            setStroke('chart-segment-trans', transPercent);
+            setStroke('chart-segment-child', childPercent);
+            setStroke('chart-segment-others', othersPercent);
+        }
+
+        // ユーティリティ：通貨フォーマット
+        function formatYen(num) { 
+            const dict = i18nDict[currentLang];
+            return num.toLocaleString() + dict.currency; 
+        }
+    </script>
+</body>
+</html>
